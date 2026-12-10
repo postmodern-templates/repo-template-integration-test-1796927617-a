@@ -1,4 +1,22 @@
 {
   "projectName": "repo-template-integration-test-1796927617-a",
-  "projectOwner": "postmodern-templates"
+  "projectOwner": "postmodern-templates",
+  "files": [
+    "README.md"
+  ],
+  "commitType": "docs",
+  "commitConvention": "angular",
+  "contributorsPerLine": 7,
+  "contributors": [
+    {
+      "login": "natescherer",
+      "name": "Nate Scherer",
+      "avatar_url": "https://avatars.githubusercontent.com/u/376408?v=4",
+      "profile": "https://github.com/natescherer",
+      "contributions": [
+        "maintenance",
+        "code"
+      ]
+    }
+  ]
 }
