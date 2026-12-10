@@ -1,0 +1,415 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": true,
+  "extends": [
+    "config:recommended"
+    {%- if is_template or using_github %},
+    "helpers:pinGitHubActionDigests"
+    {%- endif %}
+  ],
+  "schedule": [
+    "* * 1 * *"
+  ],
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  {#- Knope reads this footer to list each bump in the changelog. #}
+  {%- if releases %}
+  "commitBody": {% raw %}"Dependency-Update: {{{replace '^[^:]*: ' '' commitMessage}}}"{% endraw %},
+  "prFooter": {% raw %}"Dependency-Update: {{{replace '^[^:]*: ' '' prTitle}}}"{% endraw %},
+  {%- endif %}
+  {%- if is_template or (is_standard and using_azdo) %}
+  "azure-pipelines": {
+    "enabled": true,
+    "managerFilePatterns": [
+      {%- if is_template %}
+      {% raw %}"/(^|/)(?:{%.*%})?\\.azurepipelines(?:{%.*%})?/.+\\.ya?ml(?:{%.*%})?(?:\\.jinja)?$/"{% endraw %}
+      {%- else %}
+      "/(^|/)\\.azurepipelines/.+\\.ya?ml$/"
+      {%- endif %}
+    ]
+  },
+  {%- endif %}
+  "copier": {
+    "description": "Copier template updates are handled by the Monthly Maintenance workflow or pipeline's Copier Update Check job",
+    "enabled": false
+  },
+  {%- if is_template %}
+  "github-actions": {
+    "managerFilePatterns": [
+      {% raw %}"/(^|/)(?:{%.*%})?\\.github(?:{%.*%})?/workflows/.+\\.ya?ml(?:{%.*%})?(?:\\.jinja)?$/"{% endraw %}
+    ]
+  },
+  {%- endif %}
+  "packageRules": [
+    {#- Every dependency the parent template pins, in each name Renovate's managers give it
+        (a mise tool's key and its custom-manager depName, such as "aqua:cli/cli" and
+        "cli/cli"), limited to the files the template renders, so a project's own
+        manifests (such as a pyproject.toml that also pins pytest) keep their updates. A
+        template that adds its own tools adds them here too, so its own projects leave
+        them to its updates; test_renovate_parent_dependencies_listed fails until it does.
+        The test reads names from the files, so it can't see a package name only Renovate
+        knows: mise's python tool resolves to "python/cpython", which has to be listed too. #}
+    {%- if not renovate_parent_dependencies %}
+    {
+      "description": "Leave dependencies inherited from the parent template to its updates (the renovate_parent_dependencies answer)",
+      "matchFileNames": [
+        "mise.toml",
+        "mise.*.toml",
+        ".github/workflows/**",
+        ".github/actions/**",
+        ".azurepipelines/**",
+        "copier.yml",
+        "template/**"
+      ],
+      "matchPackageNames": [
+        "actionlint",
+        "actions/cache",
+        "actions/checkout",
+        "actions/configure-pages",
+        "actions/deploy-pages",
+        "actions/upload-pages-artifact",
+        "apprise",
+        "aqua:cli/cli",
+        "aqua:crate-ci/typos",
+        "aqua:j178/prek",
+        "aqua:owenlamont/ryl",
+        "aqua:tombi-toml/tombi",
+        "astral-sh/ruff",
+        "astral-sh/uv",
+        "azure/login",
+        "AzureKeyVault",
+        "Cache",
+        "cli/cli",
+        "codecov/codecov-action",
+        "committed",
+        "copier",
+        "crate-ci/committed",
+        "crate-ci/typos",
+        "github:knope-dev/knope",
+        "github:noirbizarre/gh-settings",
+        "j178/prek",
+        "jdx/mise",
+        "jdx/mise-action",
+        "jinja2",
+        "jinja2-ansible-filters",
+        "jinja2-shell-extension",
+        "JoshuaKGoldberg/all-contributors-auto-action",
+        "jq",
+        "jqlang/jq",
+        "knope-dev/knope",
+        "koalaman/shellcheck",
+        "lychee",
+        "lycheeverse/lychee",
+        "natescherer/copier-action",
+        "node",
+        "noirbizarre/gh-settings",
+        "npm:renovate",
+        "owenlamont/ryl",
+        "peter-evans/create-pull-request",
+        "peter-evans/enable-pull-request-automerge",
+        "pipx:apprise",
+        "pipx:copier",
+        "pipx:pytest",
+        "pipx:zensical",
+        "PublishCodeCoverageResults",
+        "pytest",
+        "pytest-azurepipelines",
+        "pytest-github-actions-annotate-failures",
+        "pytest-xdist",
+        "python",
+        "python/cpython",
+        "pyyaml",
+        "renovate",
+        "rhysd/actionlint",
+        "ruff",
+        "rumdl",
+        "rvben/rumdl",
+        "shellcheck",
+        "squidfunk/mike",
+        "tombi-toml/tombi",
+        "uv",
+        "zensical"
+      ],
+      "enabled": false
+    }{% if is_template or zensical_ghpages or using_azdo %},{% endif %}
+    {%- endif %}
+    {#- These groups pair a tool's pin in template/ (found by the custom managers
+        below) with its pin in the project's own rendered files (found by Renovate's
+        built-in managers), so both update together; a non-template project has just
+        one of each. #}
+    {%- if is_template %}
+    {
+      "description": "Group actionlint",
+      "matchPackageNames": [
+        "actionlint",
+        "rhysd/actionlint"
+      ],
+      "groupName": "actionlint"
+    },
+    {
+      "description": "Group apprise",
+      "matchPackageNames": [
+        "apprise",
+        "pipx:apprise"
+      ],
+      "groupName": "apprise"
+    },
+    {
+      "description": "Group cli",
+      "matchPackageNames": [
+        "cli/cli",
+        "aqua:cli/cli"
+      ],
+      "groupName": "cli"
+    },
+    {
+      "description": "Group committed",
+      "matchPackageNames": [
+        "committed",
+        "crate-ci/committed"
+      ],
+      "groupName": "committed"
+    },
+    {
+      "description": "Group copier",
+      "matchPackageNames": [
+        "copier",
+        "pipx:copier"
+      ],
+      "groupName": "copier"
+    },
+    {
+      "description": "Group knope",
+      "matchPackageNames": [
+        "knope-dev/knope"
+      ],
+      "groupName": "knope"
+    },
+    {
+      "description": "Group lychee",
+      "matchPackageNames": [
+        "lychee",
+        "lycheeverse/lychee"
+      ],
+      "groupName": "lychee"
+    },
+    {
+      "description": "Group prek",
+      "matchPackageNames": [
+        "j178/prek",
+        "aqua:j178/prek"
+      ],
+      "groupName": "prek"
+    },
+    {
+      "description": "Group renovate",
+      "matchPackageNames": [
+        "renovate",
+        "npm:renovate"
+      ],
+      "groupName": "renovate"
+    },
+    {
+      "description": "Group ruff",
+      "matchPackageNames": [
+        "ruff",
+        "astral-sh/ruff"
+      ],
+      "groupName": "ruff"
+    },
+    {
+      "description": "Group rumdl",
+      "matchPackageNames": [
+        "rumdl",
+        "rvben/rumdl"
+      ],
+      "groupName": "rumdl"
+    },
+    {
+      "description": "Group ryl",
+      "matchPackageNames": [
+        "owenlamont/ryl",
+        "aqua:owenlamont/ryl"
+      ],
+      "groupName": "ryl"
+    },
+    {
+      "description": "Group shellcheck",
+      "matchPackageNames": [
+        "shellcheck",
+        "koalaman/shellcheck"
+      ],
+      "groupName": "shellcheck"
+    },
+    {
+      "description": "Group tombi",
+      "matchPackageNames": [
+        "tombi-toml/tombi",
+        "aqua:tombi-toml/tombi"
+      ],
+      "groupName": "tombi"
+    },
+    {
+      "description": "Group typos",
+      "matchPackageNames": [
+        "crate-ci/typos",
+        "aqua:crate-ci/typos"
+      ],
+      "groupName": "typos"
+    },
+    {
+      "description": "Group uv",
+      "matchPackageNames": [
+        "uv",
+        "astral-sh/uv"
+      ],
+      "groupName": "uv"
+    },
+    {%- endif %}
+    {#- zensical is pinned twice in any GitHub Pages project: as a mise tool and in
+        mise.ci.toml's uvx_args, which is also where mike is a git-sourced mise tool. #}
+    {%- if is_template or zensical_ghpages %}
+    {
+      "description": "Group zensical",
+      "matchPackageNames": [
+        "zensical",
+        "pipx:zensical"
+      ],
+      "groupName": "zensical"
+    },
+    {
+      "description": "Leave git-sourced pipx tools to their custom manager, whose loose versioning can compare fork tags",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["/^pipx:git\\+/"],
+      "enabled": false
+    }{% if is_template %},{% endif %}
+    {%- endif %}
+    {%- if is_template or using_azdo %}
+    {
+      "description": "Use standard major version numbers for Azure Pipelines",
+      "matchDatasources": ["azure-pipelines-tasks"],
+      "extractVersion": "^(?<version>\\d+)"
+    }
+    {%- endif %}
+  ],
+  "customManagers": [
+    {%- if is_template %}
+    {
+      "description": "Manager for simple mise tools",
+      "customType": "regex",
+      "managerFilePatterns": [
+        {% raw %}"/mise\\..*toml(?:{%.*%})?\\.jinja/"{% endraw %}
+      ],
+      "matchStrings": [
+        {% raw %}"{#[-]? renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s*-?#}\\s+[A-Za-z0-9_\\-\"':/]+\\s?=\\s?[\"'](?<currentValue>[^\"']*)[\"'].*"{% endraw %}
+      ],
+      "versioningTemplate": {% raw %}"{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"{% endraw %}
+    },
+    {
+      "description": "Manager for the knope mise tool pin: knope-dev/knope tags each crate separately (knope/vX.Y.Z), which the generic \"simple mise tools\" manager can't filter; extractVersionTemplate keeps only knope's tags",
+      "customType": "regex",
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "knope-dev/knope",
+      "extractVersionTemplate": "^knope/v(?<version>.*)$",
+      "managerFilePatterns": [
+        {% raw %}"/mise\\..*toml(?:{%.*%})?\\.jinja/"{% endraw %}
+      ],
+      "matchStrings": [
+        "\"github:knope-dev/knope\"\\s*=\\s*\"knope/v(?<currentValue>[^\"]*)\""
+      ],
+      "versioningTemplate": "semver"
+    },
+    {
+      "description": "Manager for a Template project's own copier.yml min_copier_version pin",
+      "customType": "regex",
+      "managerFilePatterns": [
+        {% raw %}"/(^|/)(?:{%.*%})?copier\\.yml(?:{%.*%})?(?:\\.jinja)?$/"{% endraw %}
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: versioning=(?<versioning>[^\\s]+?))?\\s*\\n_min_copier_version:\\s*[\"'](?<currentValue>[^\"']*)[\"']"
+      ],
+      "versioningTemplate": {% raw %}"{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"{% endraw %}
+    },
+    {
+      "description": "Manager for pipx tools with options",
+      "customType": "regex",
+      "datasourceTemplate": "pypi",
+      "managerFilePatterns": [
+        {% raw %}"/mise\\..*toml(?:{%.*%})?\\.jinja/"{% endraw %}
+      ],
+      "matchStrings": [
+        "\\[tools\\.\"?pipx:(?<depName>[A-Za-z0-9_.-]+)\"?\\]\\sversion = \"(?<currentValue>[^\\s]*)\""
+      ],
+      "versioningTemplate": "pep440"
+    },
+    {%- endif %}
+    {
+      "description": "Manager for git-sourced pipx tools, as a mise tool or in another tool's uvx_args; loose versioning, since a fork tag like 2.2.0+zensical-0.1.0 keeps its real version in build metadata, which semver ignores",
+      "customType": "regex",
+      "managerFilePatterns": [
+        {%- if is_template %}
+        {% raw %}"/(^|/)(?:{%.*%})?mise(\\.\\w+)*\\.toml(?:{%.*%})?(\\.jinja)?$/"{% endraw %}
+        {%- else %}
+        "/(^|/)mise(\\.\\w+)*\\.toml$/"
+        {%- endif %}
+      ],
+      "matchStrings": [
+        "\\[tools\\.\"pipx:git\\+https://github\\.com/(?<packageName>[^/]+/[^\"]+)\\.git\"\\]\\s+version = \"(?<currentValue>[^\"]+)\"",
+        "--with git\\+https://github\\.com/(?<packageName>[^/]+/[^@\\s\"]+?)\\.git@(?<currentValue>[^\\s\"]+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "loose"
+    },
+    {%- if is_template or using_azdo %}
+    {
+      "description": "Manager for the mise version pin in Azure Pipelines' install step, plus mise-action's in .jinja workflows (which the github-actions manager can't parse as YAML)",
+      "customType": "regex",
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "jdx/mise",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "managerFilePatterns": [
+        {%- if is_template %}
+        {% raw %}"/(^|/)(?:{%.*%})?\\.azurepipelines(?:{%.*%})?/.+\\.ya?ml(?:{%.*%})?(?:\\.jinja)?$/",
+        "/(^|/)(?:{%.*%})?\\.github(?:{%.*%})?/workflows/.+\\.ya?ml(?:{%.*%})?\\.jinja$/"{% endraw %}
+        {%- else %}
+        "/(^|/)\\.azurepipelines/.+\\.ya?ml$/"
+        {%- endif %}
+      ],
+      "matchStrings": [
+        "MISE_VERSION=v(?<currentValue>[^\\s]+)"{% if is_template %},
+        "version: (?<currentValue>\\d+\\.\\d+\\.\\d+) # jdx/mise"{% endif %}
+      ],
+      "versioningTemplate": "semver"
+    },
+    {%- endif %}
+    {
+      "description": "Manager for pipx tool dependencies",
+      "customType": "regex",
+      "datasourceTemplate": "pypi",
+      "managerFilePatterns": [
+        {%- if is_template %}
+        "/mise\\..*toml(?:\\.jinja)?/"
+        {%- else %}
+        "/mise\\..*toml/"
+        {%- endif %}
+      ],
+      "matchStrings": [
+        ".*?(--with\\s(?<depName>.+?)(\\[\\S+])*==(?<currentValue>[^\"\\s{]*))"
+      ],
+      "versioningTemplate": "pep440"
+    }{% if is_template %},
+    {
+      "description": "Manager for npm-backed mise tools with options: the npm counterpart of \"Manager for pipx tools with options\", whose datasource is fixed to pypi",
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "managerFilePatterns": [
+        "/mise\\..*toml(?:\\.jinja)?/"
+      ],
+      "matchStrings": [
+        "\\[tools\\.\"?npm:(?<depName>[A-Za-z0-9_.-]+)\"?\\]\\sversion = \"(?<currentValue>[^\\s]*)\""
+      ],
+      "versioningTemplate": "npm"
+    }
+    {%- endif %}
+  ]
+}
