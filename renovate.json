@@ -6,7 +6,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "schedule": [
-    "* * 1 * *"
+    "at any time"
   ],
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
@@ -247,14 +247,32 @@
     },
     {
       "description": "Leave git-sourced pipx tools to their custom manager, whose loose versioning can compare fork tags",
-      "matchManagers": ["mise"],
-      "matchDepNames": ["/^pipx:git\\+/"],
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "/^pipx:git\\+/"
+      ],
       "enabled": false
     },
     {
       "description": "Use standard major version numbers for Azure Pipelines",
-      "matchDatasources": ["azure-pipelines-tasks"],
+      "matchDatasources": [
+        "azure-pipelines-tasks"
+      ],
       "extractVersion": "^(?<version>\\d+)"
+    },
+    {
+      "matchPackageNames": [
+        "/.*/"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDepNames": [
+        "aqua:crate-ci/typos"
+      ],
+      "enabled": true
     }
   ],
   "customManagers": [
